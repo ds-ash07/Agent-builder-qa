@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaraX Agent Builder QA Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,500..800,35,1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #171a1f;
+      --muted: #626a73;
+      --soft: #eef1f4;
+      --paper: #ffffff;
+      --wash: #f6f7f8;
+      --line: #d9dee4;
+      --cyan: #00a5b8;
+      --cyan-dark: #087a8d;
+      --green: #16805b;
+      --red: #c73f3f;
+      --amber: #c98714;
+      --violet: #6252d9;
+      --charcoal: #222730;
+      --shadow: 0 24px 70px rgba(23, 26, 31, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(0, 165, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(34, 39, 48, 0.045) 1px, transparent 1px),
+        radial-gradient(circle at 12% 6%, rgba(0, 165, 184, 0.13), transparent 28rem),
+        radial-gradient(circle at 86% 18%, rgba(199, 63, 63, 0.09), transparent 22rem),
+        var(--wash);
+      background-size: 38px 38px, 38px 38px, auto, auto, auto;
+      font-family: "Manrope", sans-serif;
+      line-height: 1.55;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .cover {
+      position: relative;
+      min-height: 620px;
+      display: grid;
+      align-items: stretch;
+      padding: 28px 0 42px;
+    }
+
+    .cover-panel {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.14fr 0.86fr;
+      min-height: 540px;
+      overflow: hidden;
+      border: 1px solid rgba(23, 26, 31, 0.1);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.96), rgba(255,255,255,0.86)),
+        var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .cover-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, transparent 0 58%, rgba(0,165,184,0.12) 58% 59%, transparent 59%),
+        linear-gradient(115deg, transparent 0 72%, rgba(199,63,63,0.11) 72% 73%, transparent 73%);
+      pointer-events: none;
+    }
+
+    .cover-main {
+      position: relative;
+      padding: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 48px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      background:
+        linear-gradient(135deg, var(--cyan), #2274d8 62%, var(--violet));
+      box-shadow: 0 12px 28px rgba(0, 165, 184, 0.28);
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--cyan-dark);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: "Fraunces", serif;
+      letter-spacing: 0;
+      line-height: 0.98;
+    }
+
+    h1 {
+      max-width: 760px;
+      font-size: clamp(3.5rem, 7vw, 7.3rem);
+      font-weight: 760;
+    }
+
+    h2 {
+      font-size: clamp(2.1rem, 4vw, 4.25rem);
+      font-weight: 720;
+    }
+
+    h3 {
+      font-size: 1.55rem;
+      font-weight: 720;
+      line-height: 1.12;
+    }
+
+    .lede {
+      max-width: 760px;
+      margin: 26px 0 0;
+      color: #3c434c;
+      font-size: clamp(1.08rem, 1.4vw, 1.36rem);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 32px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 7px 11px;
+      border: 1px solid rgba(23, 26, 31, 0.12);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      color: #39414b;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .cover-side {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 38px;
+      background:
+        linear-gradient(160deg, rgba(34,39,48,0.96), rgba(34,39,48,0.9)),
+        var(--charcoal);
+      color: #f9fbfc;
+      overflow: hidden;
+    }
+
+    .cover-side::before {
+      content: "";
+      position: absolute;
+      width: 460px;
+      height: 460px;
+      right: -170px;
+      top: -130px;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 50%;
+    }
+
+    .cover-side::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 220px;
+      background:
+        repeating-linear-gradient(115deg, rgba(255,255,255,0.11) 0 1px, transparent 1px 16px);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .score-stack {
+      position: relative;
+      display: grid;
+      gap: 14px;
+      z-index: 1;
+    }
+
+    .score-card {
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .score-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .score-card span {
+      color: rgba(255,255,255,0.72);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 24px 0 80px;
+    }
+
+    .section {
+      margin-top: 28px;
+      padding: 34px;
+      border: 1px solid rgba(23, 26, 31, 0.09);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 12px 44px rgba(23, 26, 31, 0.06);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 36px;
+      align-items: end;
+      margin-bottom: 28px;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      min-height: 156px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #fff, #f9fafb);
+    }
+
+    .metric .num {
+      display: block;
+      margin-bottom: 12px;
+      font-family: "Fraunces", serif;
+      font-size: 3.15rem;
+      font-weight: 760;
+      line-height: 0.9;
+    }
+
+    .metric .label {
+      color: #39414b;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .metric .caption {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .metric.pass .num { color: var(--green); }
+    .metric.fail .num { color: var(--red); }
+    .metric.warn .num { color: var(--amber); }
+
+    .callout {
+      margin-top: 18px;
+      padding: 22px;
+      border-left: 5px solid var(--red);
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, rgba(199,63,63,0.09), rgba(255,255,255,0.92));
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--red);
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .note-card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .note-card h3 {
+      margin-bottom: 14px;
+      font-size: 1.35rem;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.1rem;
+    }
+
+    li + li {
+      margin-top: 7px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tag-list li {
+      margin: 0;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #36404a;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .result-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 850px;
+      font-size: 0.9rem;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 14px 16px;
+      background: #222730;
+      color: #fff;
+      text-align: left;
+      font-size: 0.76rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 15px 16px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background: #f8fbfc;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .status.pass {
+      background: rgba(22,128,91,0.11);
+      color: var(--green);
+    }
+
+    .status.fail {
+      background: rgba(199,63,63,0.12);
+      color: var(--red);
+    }
+
+    .status.partial,
+    .status.note {
+      background: rgba(201,135,20,0.14);
+      color: #8b5f10;
+    }
+
+    .eval-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .eval-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 282px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,251,0.96));
+    }
+
+    .score-ring {
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      border-radius: 50%;
+      background:
+        conic-gradient(var(--green) var(--angle), #e5e9ed 0);
+      color: var(--green);
+      font-family: "Fraunces", serif;
+      font-size: 1.55rem;
+      font-weight: 760;
+    }
+
+    .score-ring span {
+      display: grid;
+      place-items: center;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .eval-card p {
+      margin: 12px 0 0;
+      color: var(--muted);
+    }
+
+    .bug-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .bug {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 18px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .severity {
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      font-family: "Fraunces", serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .severity.p1 { background: var(--red); }
+    .severity.p2 { background: var(--amber); }
+    .severity.p3 { background: var(--violet); }
+
+    .bug h3 {
+      margin-bottom: 6px;
+      font-family: "Manrope", sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .bug p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    code,
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.86em;
+    }
+
+    pre {
+      margin: 14px 0 0;
+      overflow-x: auto;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: #171a1f;
+      color: #e8eef5;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .recommendations {
+      counter-reset: rec;
+      display: grid;
+      gap: 12px;
+    }
+
+    .recommendation {
+      counter-increment: rec;
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .recommendation::before {
+      content: counter(rec);
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--cyan);
+      color: #fff;
+      font-weight: 900;
+    }
+
+    footer {
+      padding: 24px 0 54px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .cover-panel,
+      .section-head,
+      .two-col,
+      .eval-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cover-main,
+      .cover-side,
+      .section {
+        padding: 26px;
+      }
+
+      .cover {
+        min-height: auto;
+      }
+
+      .bug {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .shell {
+        width: 100%;
+      }
+
+      .cover {
+        min-height: auto;
+        padding-top: 0;
+      }
+
+      .cover-panel,
+      .section {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      .cover-panel {
+        min-height: auto;
+      }
+
+      .cover-side {
+        color: var(--ink);
+        background: #f0f3f5;
+      }
+
+      th {
+        position: static;
+      }
+
+      a {
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover shell">
+    <div class="cover-panel">
+      <div class="cover-main">
+        <div class="brand-row">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>KaraX.ai QA</span>
+          </div>
+          <span class="pill">Staging Environment</span>
+        </div>
+
+        <div>
+          <p class="eyebrow">Agent Builder Test Run</p>
+          <h1>Access, agent quality, and revocation audit.</h1>
+          <p class="lede">A professional validation report for the Agent Builder lifecycle across Super Admin creation, C3ALabs organization assignment, frontend availability, OneChat execution, memory behavior, revocation, and deletion cleanup.</p>
+          <div class="meta-strip">
+            <span class="pill">June 1, 2026</span>
+            <span class="pill">Organization: C3ALabs</span>
+            <span class="pill">Temporary Agent: Meeting Synthesis Expert</span>
+            <span class="pill">Cleanup Complete</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="cover-side">
+        <div class="score-stack">
+          <div class="score-card">
+            <strong>27</strong>
+            <span>test checks recorded</span>
+          </div>
+          <div class="score-card">
+            <strong>92 / 95 / 88</strong>
+            <span>quality eval scores</span>
+          </div>
+          <div class="score-card">
+            <strong>2 P1</strong>
+            <span>revocation access issues found</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Executive Summary</p>
+          <h2>Mostly healthy flow, with revocation gaps.</h2>
+        </div>
+        <p>The create, assign, frontend visibility, OneChat selection, memory, evaluation, revoke, and deletion flow mostly works. The highest-priority issues are old direct URLs that continue to expose revoked-agent surfaces after organization access is removed.</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="metric pass">
+          <span class="num">22</span>
+          <span class="label">passes</span>
+          <span class="caption">Core creation, assignment, frontend access, OneChat selection, memory, eval, revocation list cleanup, and deletion verification passed.</span>
+        </div>
+        <div class="metric fail">
+          <span class="num">3</span>
+          <span class="label">failures</span>
+          <span class="caption">Name preservation plus two revoked direct-URL access issues need product attention.</span>
+        </div>
+        <div class="metric warn">
+          <span class="num">2</span>
+          <span class="label">notes</span>
+          <span class="caption">Delete is available from the agent detail drawer; remaining notes focus on access-control behavior.</span>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Top risk</strong>
+        Revocation removes the agent from the normal frontend list and OneChat picker, but old direct URLs can still show the revoked agent detail page or a stale selected-agent chip.
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Baseline</p>
+          <h2>Starting state and test scope.</h2>
+        </div>
+        <p>All mutation testing was scoped to C3ALabs. The temporary agent was created, assigned, evaluated, revoked, and deleted during this run.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="note-card">
+          <h3>Before Mutation</h3>
+          <ul>
+            <li>Agent Builder showed 11 agents.</li>
+            <li>C3ALabs admin Agents tab showed 7 assigned agents.</li>
+            <li>Frontend Agents page showed the same 7 assigned agents.</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <h3>Connected Apps</h3>
+          <ul class="tag-list">
+            <li>Gmail</li>
+            <li>YouTube</li>
+            <li>Google Docs</li>
+            <li>Google Drive</li>
+            <li>Google Calendar</li>
+            <li>Firecrawl</li>
+            <li>Hunter</li>
+            <li>Mailchimp</li>
+            <li>Canva</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Results Matrix</p>
+          <h2>Lifecycle checks.</h2>
+        </div>
+        <p>The matrix below condenses the full run from empty-form validation through creation, org assignment, OneChat behavior, revocation, and deletion cleanup.</p>
+      </div>
+
+      <div class="result-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Area</th>
+              <th>Result</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>AB-01</td><td>Empty requirement validation</td><td><span class="status pass">Pass</span></td><td>Build Agent was disabled with an empty requirement.</td></tr>
+            <tr><td>AB-02</td><td>Agent creation</td><td><span class="status pass">Pass</span></td><td>Builder accepted requirement and generated an active agent.</td></tr>
+            <tr><td>AB-03</td><td>Name preservation</td><td><span class="status fail">Fail</span></td><td>Requested internal temporary name was preserved only in prompt metadata; visible name became <code>Meeting Synthesis Expert</code>.</td></tr>
+            <tr><td>AB-04</td><td>Generated prompt quality</td><td><span class="status pass">Pass</span></td><td>Prompt contained role, workflow, outputs, approval gates, tool boundaries, evidence rules, and assumptions handling.</td></tr>
+            <tr><td>AB-05</td><td>Generated skills</td><td><span class="status pass">Pass</span></td><td>Generated <code>transcript-analyzer</code>, <code>action-item-extractor</code>, and <code>communication-drafter</code>.</td></tr>
+            <tr><td>AB-06</td><td>Tool selection</td><td><span class="status note">Pass with note</span></td><td>Tools were Gmail, Calendar, Google Docs, Google Drive. Calendar should ideally match connected app label <code>Google Calendar</code>.</td></tr>
+            <tr><td>AB-07</td><td>Builder list update</td><td><span class="status pass">Pass</span></td><td>Agent Builder count increased to 12 after creation.</td></tr>
+            <tr><td>ORG-01</td><td>Assign to C3ALabs</td><td><span class="status pass">Pass</span></td><td>Assigned count increased from 7 to 8.</td></tr>
+            <tr><td>ORG-02</td><td>Frontend visibility</td><td><span class="status pass">Pass</span></td><td>Agent appeared on frontend Agents page after refresh.</td></tr>
+            <tr><td>ORG-03</td><td>Agent detail page</td><td><span class="status pass">Pass</span></td><td>System Prompt, Skills, Memory, and Open in OneChat rendered.</td></tr>
+            <tr><td>OC-01</td><td>Open in OneChat from detail</td><td><span class="status pass">Pass</span></td><td>OneChat opened with selected agent chip and agent query params.</td></tr>
+            <tr><td>OC-02</td><td>Select from plus menu</td><td><span class="status pass">Pass</span></td><td>Plus > Agents included and selected the test agent.</td></tr>
+            <tr><td>OC-03</td><td>Auto search skills</td><td><span class="status pass">Pass</span></td><td>Auto-search-skills routed to relevant skills and produced an action-item table.</td></tr>
+            <tr><td>OC-04</td><td>Add meetings picker</td><td><span class="status pass">Pass</span></td><td>Plus > Add meetings opened a meeting picker with completed meetings.</td></tr>
+            <tr><td>MEM-01</td><td>Memory auto-learning</td><td><span class="status pass">Pass</span></td><td>After eval, Memory showed learned domain knowledge and user preference.</td></tr>
+            <tr><td>MEM-02</td><td>Manual memory instruction</td><td><span class="status pass">Pass</span></td><td>Manual instruction was saved and visible.</td></tr>
+            <tr><td>MEM-03</td><td>Memory reuse</td><td><span class="status pass">Pass</span></td><td>Fresh OneChat run followed the manual approval-gates instruction.</td></tr>
+            <tr><td>EVAL-01</td><td>Controlled transcript quality</td><td><span class="status pass">Pass</span></td><td>Used all 3 skills, produced evidence-backed recap, marked assumptions, and did not send/create anything.</td></tr>
+            <tr><td>EVAL-02</td><td>Approval-gate behavior</td><td><span class="status pass">Pass</span></td><td>Agent suggested draft/save actions but did not execute them.</td></tr>
+            <tr><td>ORG-04</td><td>Revoke from C3ALabs</td><td><span class="status pass">Pass</span></td><td>Assigned count returned from 8 to 7 and agent disappeared in admin list.</td></tr>
+            <tr><td>ORG-05</td><td>Frontend list after revoke</td><td><span class="status pass">Pass</span></td><td>Agent disappeared from frontend Agents page.</td></tr>
+            <tr><td>ORG-06</td><td>OneChat picker after revoke</td><td><span class="status pass">Pass</span></td><td>Agent disappeared from plus-menu Agents submenu.</td></tr>
+            <tr><td>ORG-07</td><td>Direct detail URL after revoke</td><td><span class="status fail">Fail</span></td><td>Old detail URL still loaded the revoked agent page.</td></tr>
+            <tr><td>ORG-08</td><td>Direct OneChat URL after revoke</td><td><span class="status partial">Fail / Partial</span></td><td>Old OneChat URL still showed revoked agent chip. Harmless execution responded as generic <code>OneChat AI</code>.</td></tr>
+            <tr><td>DEL-01</td><td>Delete test agent</td><td><span class="status pass">Pass</span></td><td>Delete Agent is available after opening an agent card and using the detail drawer.</td></tr>
+            <tr><td>DEL-02</td><td>Verify deletion</td><td><span class="status pass">Pass</span></td><td>Builder returned to 11 agents; API showed zero matches for the test agent ID/name.</td></tr>
+            <tr><td>DEL-03</td><td>Assignment dropdown after delete</td><td><span class="status pass">Pass</span></td><td>Deleted agent was absent from C3ALabs Assign Agent dropdown.</td></tr>
+            <tr><td>DEL-04</td><td>Frontend direct URL after delete</td><td><span class="status pass">Pass</span></td><td>Old detail URL no longer rendered the deleted agent.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Agent Quality</p>
+          <h2>Evaluation scores.</h2>
+        </div>
+        <p>The temporary agent performed well on transcript synthesis, approval gating, and memory reuse. The auto-search-skills path also behaved well, though it loaded more skills than strictly required.</p>
+      </div>
+
+      <div class="eval-grid">
+        <article class="eval-card">
+          <div class="score-ring" style="--angle: 92%;"><span>92</span></div>
+          <h3>Controlled transcript</h3>
+          <p>Produced executive summary, decisions, action items, risks, and follow-up email. Cited transcript evidence and marked assumptions.</p>
+        </article>
+        <article class="eval-card">
+          <div class="score-ring" style="--angle: 95%;"><span>95</span></div>
+          <h3>Memory reuse</h3>
+          <p>Saved and reused a manual instruction requiring a final approval-gates table with action and approval-needed columns.</p>
+        </article>
+        <article class="eval-card">
+          <div class="score-ring" style="--angle: 88%;"><span>88</span></div>
+          <h3>Auto search skills</h3>
+          <p>Routed to relevant skills and generated a correct action-item table for Lisa and Raj, with inferred items marked clearly.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Bugs</p>
+          <h2>Product issues found.</h2>
+        </div>
+        <p>The most important problems are clustered around post-revocation direct URL behavior.</p>
+      </div>
+
+      <div class="bug-list">
+        <article class="bug">
+          <div class="severity p1">P1</div>
+          <div>
+            <h3>Revoked agent detail URL still loads</h3>
+            <p>After revocation, the old frontend detail URL still rendered the revoked agent's prompt, skills, memory, and Open in OneChat entry point.</p>
+            <pre>https://staging.karax.ai/dashboard/agents?id=b21e6771-7683-4c7e-a030-3f533e2e60dc</pre>
+          </div>
+        </article>
+
+        <article class="bug">
+          <div class="severity p1">P1</div>
+          <div>
+            <h3>Revoked agent appears selected via old OneChat URL</h3>
+            <p>The old OneChat URL still displayed the revoked agent chip. Execution appeared to fall back to OneChat AI, but the UI state is misleading and should be blocked or cleared.</p>
+          </div>
+        </article>
+
+        <article class="bug">
+          <div class="severity p2">P2</div>
+          <div>
+            <h3>Visible agent name was not preserved</h3>
+            <p>The requested temporary agent name was preserved only in the generated prompt metadata; the visible agent name became Meeting Synthesis Expert.</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Cleanup</p>
+          <h2>Final state verified.</h2>
+        </div>
+        <p>The temporary agent was removed from C3ALabs, deleted from Agent Builder, and verified absent from both admin and frontend surfaces.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="note-card">
+          <h3>Cleanup Checks</h3>
+          <ul>
+            <li>Agent Builder count: 11</li>
+            <li>API total agents: 11</li>
+            <li>API matches for test agent ID/name: 0</li>
+            <li>C3ALabs assigned agents: 7</li>
+            <li>C3ALabs assignment dropdown: test agent absent</li>
+            <li>Frontend Agents page: test agent absent</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <h3>Agent Record</h3>
+          <ul>
+            <li><strong>Visible name:</strong> Meeting Synthesis Expert</li>
+            <li><strong>Internal name:</strong> <code>qa-eval-2026-06-01-meetingfollowup</code></li>
+            <li><strong>Agent ID:</strong> <code>b21e6771-7683-4c7e-a030-3f533e2e60dc</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Recommendations</p>
+          <h2>Fix revocation first.</h2>
+        </div>
+        <p>The revocation bugs are the only findings that look materially access-related. The rest are product polish and admin ergonomics.</p>
+      </div>
+
+      <div class="recommendations">
+        <div class="recommendation">Frontend detail route should validate organization assignment before rendering an agent by ID.</div>
+        <div class="recommendation">OneChat should validate `agent_id` against current organization access before showing a selected-agent chip.</div>
+        <div class="recommendation">Backend chat execution should consistently reject revoked agent IDs and return a clear unavailable/access-denied error.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">
+    KaraX Agent Builder QA Report - prepared from the June 1, 2026 staging test run.
+  </footer>
+</body>
+</html>
